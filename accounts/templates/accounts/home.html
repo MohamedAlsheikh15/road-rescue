@@ -1,0 +1,78 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Road Rescue{% endblock %}
+
+{% block content %}
+
+<!-- Section: Hero -->
+<div class="text-center bg-dark text-white p-5" style="background-image: url('{% static 'images/road-bg.jpg' %}'); background-size: cover; background-position: center;">
+  <h1 class="display-4 fw-bold">Welcome to Road Rescue 🚗🔧</h1>
+  <p class="lead">Your smart assistant in car breakdowns and emergencies.</p>
+  <a href="/register" class="btn btn-warning btn-lg mt-3">Get Started</a>
+</div>
+
+<!-- Section: Services -->
+<div class="container py-5">
+  <h2 class="text-center mb-5">Explore Our Features</h2>
+  <div class="row text-center">
+    <div class="col-md-3 mb-4">
+      <a href="/services/nearby/" class="btn btn-outline-primary w-100 py-4">
+        <i class="fas fa-map-marked-alt fa-2x mb-2"></i><br>Find Nearby Workshops
+      </a>
+    </div>
+    <div class="col-md-3 mb-4">
+      <a href="/diagnostic/upload/" class="btn btn-outline-danger w-100 py-4">
+        <i class="fas fa-camera fa-2x mb-2"></i><br>Scan Dashboard Lights
+      </a>
+    </div>
+    <div class="col-md-3 mb-4">
+      <a href="/services/my_requests/" class="btn btn-outline-success w-100 py-4">
+        <i class="fas fa-tools fa-2x mb-2"></i><br>My Requests
+      </a>
+    </div>
+    <div class="col-md-3 mb-4">
+      <a href="/chat/conversation/1/" class="btn btn-outline-secondary w-100 py-4">
+        <i class="fas fa-comments fa-2x mb-2"></i><br>Chat
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Section: How It Works -->
+<div class="bg-light py-5">
+  <div class="container">
+    <h3 class="text-center mb-4">How It Works?</h3>
+    <div class="row text-center">
+      <div class="col-md-4">
+        <i class="fas fa-user-plus fa-2x mb-2"></i>
+        <h5>1. Register as Driver or Workshop</h5>
+        <p>Create an account to get started.</p>
+      </div>
+      <div class="col-md-4">
+        <i class="fas fa-search-location fa-2x mb-2"></i>
+        <h5>2. Locate Nearby Help</h5>
+        <p>Send help request and track workshops.</p>
+      </div>
+      <div class="col-md-4">
+        <i class="fas fa-wrench fa-2x mb-2"></i>
+        <h5>3. Get Assistance</h5>
+        <p>Chat, coordinate, and fix the issue easily.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section: About & Contact -->
+<div class="container py-5 text-center">
+  <h3>About Road Rescue</h3>
+  <p class="lead">We help drivers get quick assistance in times of need by connecting them with nearby workshops in real time.</p>
+  <div class="mt-4">
+    <a href="#" class="me-3"><i class="fab fa-facebook fa-2x"></i></a>
+    <a href="#" class="me-3"><i class="fab fa-twitter fa-2x"></i></a>
+    <a href="#"><i class="fab fa-linkedin fa-2x"></i></a>
+  </div>
+</div>
+
+{% endblock %}

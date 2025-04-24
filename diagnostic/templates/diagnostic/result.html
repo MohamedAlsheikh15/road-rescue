@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Diagnostic Result{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-center">Diagnostic Result</h2>
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <img src="{{ request_obj.image.url }}" class="img-fluid mb-3" alt="Uploaded Dashboard">
+
+        {% if request_obj.result %}
+            <h4>Code: <span class="text-primary">{{ request_obj.result.code }}</span></h4>
+            <p><strong>Description:</strong> {{ request_obj.result.description }}</p>
+            <p><strong>Severity:</strong> {{ request_obj.result.severity }}</p>
+        {% else %}
+            <div class="alert alert-warning">
+                No diagnostic code was identified. Please try again with a clearer image.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

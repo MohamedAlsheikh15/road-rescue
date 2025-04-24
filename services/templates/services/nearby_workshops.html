@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Nearby Workshops{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Nearby Workshops</h2>
+
+<p class="text-muted">Showing closest workshops based on your current location.</p>
+
+<div class="row" id="workshop-list">
+    {% for workshop in workshops %}
+        <div class="col-md-6">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ workshop.name }}</h5>
+                    <p class="card-text">{{ workshop.services }}</p>
+                    <p class="text-muted mb-2">Estimated Distance: {{ workshop.distance|floatformat:2 }} km</p>
+
+                    <form method="post" action="/services/send_request/{{ workshop.id }}/" class="location-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="lat" class="lat-input">
+                        <input type="hidden" name="lng" class="lng-input">
+                        <button type="submit" class="btn btn-primary">Request Help</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function (position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+    
+            const currentURL = window.location.href;
+            if (!currentURL.includes('lat=') && !currentURL.includes('lng=')) {
+                const newURL = `${window.location.pathname}?lat=${lat}&lng=${lng}`;
+                window.location.replace(newURL);
+            }
+        }, function (error) {
+            alert("We need your location to find nearby workshops. Please allow location access from your browser.");
+        });
+    } else {
+        alert("Geolocation is not supported by this browser.");
+    }
+    
+    // Get user's location and inject into all forms
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            document.querySelectorAll('.lat-input').forEach(input => input.value = lat);
+            document.querySelectorAll('.lng-input').forEach(input => input.value = lng);
+        });
+    }
+</script>
+{% endblock %}

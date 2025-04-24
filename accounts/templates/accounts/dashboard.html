@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="text-center mb-4">Welcome, {{ user.username }}! 🚗</h2>
+
+{% if user.is_driver %}
+  <p class="text-center">You are logged in as a <strong>Driver</strong>.</p>
+
+  <div class="row text-center">
+    <div class="col-md-4 mb-4">
+      <a href="{% url 'services:nearby_workshops' %}" class="btn btn-outline-primary btn-lg w-100 py-4">
+        <i class="fas fa-map-marked-alt fa-2x mb-2"></i><br>Nearby Workshops
+      </a>
+    </div>
+    <div class="col-md-4 mb-4">
+      <a href="{% url 'diagnostic:upload_image' %}" class="btn btn-outline-danger btn-lg w-100 py-4">
+        <i class="fas fa-camera fa-2x mb-2"></i><br>Scan Dashboard
+      </a>
+    </div>
+    <div class="col-md-4 mb-4">
+      <a href="{% url 'services:my_requests' %}" class="btn btn-outline-success btn-lg w-100 py-4">
+        <i class="fas fa-tools fa-2x mb-2"></i><br>My Requests
+      </a>
+    </div>
+    <div class="col-md-12">
+      <a href="/chat/" class="btn btn-outline-warning btn-lg w-100 py-3 mt-2">
+        <i class="fas fa-comments fa-2x mb-2"></i><br>Chat
+      </a>
+    </div>
+  </div>
+
+{% elif user.is_workshop %}
+  <p class="text-center">You are logged in as a <strong>Workshop</strong>.</p>
+
+  <div class="row text-center">
+    <div class="col-md-6 mb-4">
+      <a href="{% url 'services:incoming_requests' %}" class="btn btn-outline-danger btn-lg w-100 py-4">
+        <i class="fas fa-inbox fa-2x mb-2"></i><br>Incoming Requests
+      </a>
+    </div>
+    <div class="col-md-6 mb-4">
+      <a href="{% url 'chat:chat_list' %}" class="btn btn-outline-secondary btn-lg w-100 py-4">
+        <i class="fas fa-comments fa-2x mb-2"></i><br>Chat with Drivers
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

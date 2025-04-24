@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}My Requests{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-center">My Help Requests</h2>
+
+<div class="table-responsive">
+  <table class="table table-striped text-center align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Workshop</th>
+        <th>Status</th>
+        <th>Time</th>
+        <th>Chat</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for request in requests %}
+      <tr>
+        <td>
+          {% if request.workshop %}
+            {{ request.workshop.name }}
+          {% else %}
+            Pending
+          {% endif %}
+        </td>
+        <td>{{ request.status|title }}</td>
+        <td>{{ request.timestamp }}</td>
+        <td>
+          {% if request.status == 'accepted' and request.workshop %}
+            <a href="{% url 'chat:chat_view' request.workshop.user.id %}" class="btn btn-outline-success" title="Message Workshop">
+              <i class="fas fa-comments fa-lg"></i>
+            </a>
+          {% else %}
+            <span class="text-muted">Not Available</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">You have no requests yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

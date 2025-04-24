@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+
+<h2 class="mb-4 text-center">Chat with {{ receiver.username }}</h2>
+
+<div class="d-flex justify-content-center">
+  <div class="card shadow" style="width: 100%; max-width: 700px;">
+    <div class="card-body" style="height: 400px; overflow-y: auto; background: #f8f9fa;" id="chat-box">
+      <!-- الرسائل تظهر هنا -->
+    </div>
+
+    <div class="card-footer p-2">
+      <form id="message-form" method="post" class="d-flex">
+        {% csrf_token %}
+        <input type="text" name="content" id="message-input" class="form-control me-2" placeholder="Type your message..." required>
+        <button class="btn btn-success" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const chatBox = document.getElementById('chat-box');
+  const messageForm = document.getElementById('message-form');
+  const messageInput = document.getElementById('message-input');
+
+  function fetchMessages() {
+    fetch(window.location.href + 'fetch/')
+      .then(response => response.json())
+      .then(data => {
+        chatBox.innerHTML = '';
+        data.messages.forEach(msg => {
+          const msgDiv = document.createElement('div');
+          msgDiv.classList.add('mb-2', 'd-flex');
+          const isSender = msg.sender === "{{ user.username }}";
+
+          msgDiv.classList.add(isSender ? 'justify-content-end' : 'justify-content-start');
+
+          msgDiv.innerHTML = `
+            <div class="p-2 rounded ${isSender ? 'bg-primary text-white' : 'bg-light text-dark'}" style="max-width: 70%;">
+              <div class="fw-bold small">${msg.sender}</div>
+              <div>${msg.content}</div>
+              <div class="text-end small text-muted">${msg.time}</div>
+            </div>
+          `;
+          chatBox.appendChild(msgDiv);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+  }
+
+  fetchMessages();
+  setInterval(fetchMessages, 5000);
+
+  messageForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('content', messageInput.value);
+
+    fetch(window.location.href + 'send/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: formData
+    }).then(() => {
+      messageInput.value = '';
+      fetchMessages();
+    });
+  });
+</script>
+{% endblock %}
