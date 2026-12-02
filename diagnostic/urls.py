@@ -4,7 +4,6 @@ from . import views
 app_name = 'diagnostic'
 
 urlpatterns = [
-    path('upload/', views.upload_diagnostic, name='upload'),
-    # النتيجة بعد التحليل (هتتظبط لاحقًا)
-    path('result/<int:pk>/', views.upload_diagnostic, name='result'),
+    path('upload/', views.upload_image, name='upload_image'),
+    path('result/', views.diagnostic_result, name='diagnostic_result'),
 ]

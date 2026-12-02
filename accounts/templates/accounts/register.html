@@ -1,93 +1,216 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Create New Account - Road Rescue{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-8">
-    <h2 class="mb-4 text-center">Create Account</h2>
-    <form method="post">
-      {% csrf_token %}
-      {% if error %}
-      <div class="alert alert-danger">{{ error }}</div>
-      {% endif %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="card-title text-center mb-4 fw-bold">Create Your Road Rescue Account</h3>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
 
-      <div class="mb-3">
-        <label class="form-label">Username</label>
-        <input type="text" name="username" class="form-control" required>
-      </div>
+                        {% if error %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i> {{ error }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endif %}
 
-      <div class="mb-3">
-        <label class="form-label">Password</label>
-        <input type="password" name="password" class="form-control" required>
-      </div>
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endif %}
 
-      <div class="mb-3">
-        <label class="form-label">Account Type</label>
-        <select name="user_type" id="user_type" class="form-select" required>
-          <option value="">-- Select --</option>
-          <option value="driver">Driver</option>
-          <option value="workshop">Workshop</option>
-        </select>
-      </div>
+                        <!-- Common Fields -->
+                        <div class="mb-3 form-floating">
+                            <input type="text" name="username" class="form-control {% if form.username.errors %}is-invalid{% endif %}" id="id_username" placeholder="Username" required value="{{ form.username.value|default:'' }}">
+                            <label for="id_username">Username</label>
+                            {% if form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
 
-      <!-- حقول الورشة -->
-      <div id="workshop-fields" style="display: none;">
-        <div class="mb-3">
-          <label class="form-label">Workshop Name</label>
-          <input type="text" name="workshop_name" class="form-control">
+                        <div class="mb-3 form-floating">
+                            <input type="password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" id="id_password" placeholder="Password" required>
+                            <label for="id_password">Password</label>
+                            {% if form.password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 form-floating">
+                            <select name="user_type" id="user_type" class="form-select {% if form.user_type.errors %}is-invalid{% endif %}" required>
+                                <option value="" {% if not form.user_type.value %}selected{% endif %} disabled>-- Select Account Type --</option>
+                                <option value="driver" {% if form.user_type.value == 'driver' %}selected{% endif %}>Driver</option>
+                                <option value="workshop" {% if form.user_type.value == 'workshop' %}selected{% endif %}>Workshop</option>
+                            </select>
+                            <label for="user_type">Account Type</label>
+                             {% if form.user_type.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.user_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Workshop Specific Fields -->
+                        <div id="workshop-fields" style="display: none; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 1.5rem; margin-top: 1rem; background-color: var(--background-color);">
+                            <h5 class="mb-3 text-center text-secondary"><i class="fas fa-store me-2"></i>Workshop Details</h5>
+                            <div class="mb-3 form-floating">
+                                <input type="text" name="workshop_name" class="form-control {% if form.workshop_name.errors %}is-invalid{% endif %}" id="id_workshop_name" placeholder="Workshop Name" value="{{ form.workshop_name.value|default:'' }}">
+                                <label for="id_workshop_name">Workshop Name</label>
+                                {% if form.workshop_name.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.workshop_name.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3 form-floating">
+                                <input type="text" name="workshop_services" class="form-control {% if form.workshop_services.errors %}is-invalid{% endif %}" id="id_workshop_services" placeholder="Services Offered (e.g., Oil Change, Tire Repair)" value="{{ form.workshop_services.value|default:'' }}">
+                                <label for="id_workshop_services">Services Offered</label>
+                                <div class="form-text">Separate services with a comma.</div>
+                                {% if form.workshop_services.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.workshop_services.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-md form-floating">
+                                    <input type="text" name="latitude" id="latitude" class="form-control {% if form.latitude.errors %}is-invalid{% endif %}" placeholder="Latitude" readonly required value="{{ form.latitude.value|default:'' }}">
+                                    <label for="latitude">Latitude</label>
+                                    {% if form.latitude.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.latitude.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md form-floating">
+                                    <input type="text" name="longitude" id="longitude" class="form-control {% if form.longitude.errors %}is-invalid{% endif %}" placeholder="Longitude" readonly required value="{{ form.longitude.value|default:'' }}">
+                                    <label for="longitude">Longitude</label>
+                                     {% if form.longitude.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.longitude.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div id="location-status-register" class="alert alert-info small p-2 text-center" role="alert">
+                                <i class="fas fa-info-circle me-1"></i> Click the button below to automatically detect your workshop's location.
+                            </div>
+                            <button type="button" id="get-location-btn" class="btn btn-outline-secondary w-100 mb-3">
+                                <i class="fas fa-map-marker-alt me-2"></i> Detect Current Location
+                            </button>
+                        </div>
+                        <!-- End Workshop Fields -->
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg mt-4"><i class="fas fa-user-plus me-2"></i> Create Account</button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account? <a href="{% url 'login' %}" class="fw-bold">Login here</a></p>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Services</label>
-          <input type="text" name="workshop_services" class="form-control" placeholder="e.g. Oil Change, Tire Repair">
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Latitude</label>
-          <input type="text" name="latitude" id="latitude" class="form-control" readonly required>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Longitude</label>
-          <input type="text" name="longitude" id="longitude" class="form-control" readonly required>
-        </div>
-
-        <div class="mb-3">
-          <button type="button" class="btn btn-outline-info w-100" onclick="getLocation()">
-            📍 Get My Location
-          </button>
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-success w-100">Register</button>
-    </form>
-
-    <p class="mt-3">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
-  </div>
+    </div>
 </div>
-
+{% endblock %}
+{% block extra_js %}
 <script>
-  // عرض أو إخفاء الحقول الإضافية حسب نوع الحساب
-  const userTypeSelect = document.getElementById("user_type");
-  const workshopFields = document.getElementById("workshop-fields");
+  document.addEventListener('DOMContentLoaded', function() {
+      const userTypeSelect = document.getElementById("user_type");
+      const workshopFields = document.getElementById("workshop-fields");
+      const getLocationBtn = document.getElementById("get-location-btn");
+      const latitudeInput = document.getElementById("latitude");
+      const longitudeInput = document.getElementById("longitude");
+      const locationStatusRegister = document.getElementById("location-status-register");
+      const workshopNameInput = document.getElementById("id_workshop_name");
+      const workshopServicesInput = document.getElementById("id_workshop_services");
 
-  userTypeSelect.addEventListener("change", () => {
-    workshopFields.style.display = userTypeSelect.value === "workshop" ? "block" : "none";
-  });
+      function toggleWorkshopFields() {
+          const isWorkshop = userTypeSelect.value === "workshop";
+          workshopFields.style.display = isWorkshop ? "block" : "none";
+          // Make workshop fields required only if workshop is selected
+          latitudeInput.required = isWorkshop;
+          longitudeInput.required = isWorkshop;
+          workshopNameInput.required = isWorkshop;
+          workshopServicesInput.required = isWorkshop;
+      }
 
-  // جلب الإحداثيات من GPS
-  function getLocation() {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(function(position) {
-        document.getElementById("latitude").value = position.coords.latitude.toFixed(6);
-        document.getElementById("longitude").value = position.coords.longitude.toFixed(6);
-      }, function(error) {
-        alert("Location access denied or unavailable.");
+      // Show/hide workshop fields based on selection
+      userTypeSelect.addEventListener("change", toggleWorkshopFields);
+
+      // Trigger workshop fields display on page load if workshop is pre-selected (e.g., form error)
+      toggleWorkshopFields();
+
+      // Get location via Geolocation API
+      getLocationBtn.addEventListener("click", () => {
+        if (navigator.geolocation) {
+          getLocationBtn.disabled = true;
+          getLocationBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Detecting...';
+          locationStatusRegister.className = 'alert alert-info small p-2 text-center';
+          locationStatusRegister.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Detecting your location...';
+
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              latitudeInput.value = position.coords.latitude.toFixed(6);
+              longitudeInput.value = position.coords.longitude.toFixed(6);
+              getLocationBtn.disabled = false;
+              getLocationBtn.innerHTML = '<i class="fas fa-map-marker-alt me-2"></i> Detect Location Again';
+              locationStatusRegister.className = 'alert alert-success small p-2 text-center';
+              locationStatusRegister.innerHTML = '<i class="fas fa-check-circle me-1"></i> Location detected successfully!';
+              // Remove potential validation errors after successful location fetch
+              latitudeInput.classList.remove('is-invalid');
+              longitudeInput.classList.remove('is-invalid');
+            },
+            (error) => {
+              console.error(`Geolocation Error: ${error.message} (Code: ${error.code})`);
+              let userMessage = "";
+              switch(error.code) {
+                  case error.PERMISSION_DENIED:
+                      userMessage = "Location access denied. Please enable it in your browser settings.";
+                      break;
+                  case error.POSITION_UNAVAILABLE:
+                      userMessage = "Location information is currently unavailable.";
+                      break;
+                  case error.TIMEOUT:
+                      userMessage = "Request for location timed out.";
+                      break;
+                  default:
+                      userMessage = "An unknown error occurred while detecting location.";
+              }
+              getLocationBtn.disabled = false;
+              getLocationBtn.innerHTML = '<i class="fas fa-map-marker-alt me-2"></i> Try Detecting Location Again';
+              locationStatusRegister.className = 'alert alert-danger small p-2 text-center';
+              locationStatusRegister.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i> ${userMessage}`;
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 } // Options: High accuracy, 10s timeout, no cache
+          );
+        } else {
+          locationStatusRegister.className = 'alert alert-warning small p-2 text-center';
+          locationStatusRegister.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Geolocation is not supported by this browser.';
+          getLocationBtn.disabled = true; // Disable button if not supported
+        }
       });
-    } else {
-      alert("Your browser doesn't support geolocation.");
-    }
-  }
+  });
 </script>
 {% endblock %}

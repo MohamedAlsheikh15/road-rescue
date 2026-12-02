@@ -1,73 +1,196 @@
 {% extends 'base.html' %}
-{% block title %}Chat{% endblock %}
+{% load static %}
+{% block title %}Chat with {{ receiver.username }} - Road Rescue{% endblock %}
+
 {% block content %}
-
-<h2 class="mb-4 text-center">Chat with {{ receiver.username }}</h2>
-
-<div class="d-flex justify-content-center">
-  <div class="card shadow" style="width: 100%; max-width: 700px;">
-    <div class="card-body" style="height: 400px; overflow-y: auto; background: #f8f9fa;" id="chat-box">
-      <!-- الرسائل تظهر هنا -->
+<div class="container mt-4 mb-5">
+  <h2 class="mb-4 text-center fw-bold">Chat with {{ receiver.username }}</h2>
+  <div class="card shadow-lg border-0">
+    <div class="card-header">
+      <i class="fas fa-comments me-2"></i> Conversation with: <strong>{{ receiver.username }}</strong>
+      {% if receiver.is_workshop %}
+        <span class="badge bg-secondary ms-2"><i class="fas fa-store me-1"></i> Workshop</span>
+      {% elif receiver.is_driver %}
+        <span class="badge bg-info ms-2"><i class="fas fa-car me-1"></i> Driver</span>
+      {% endif %}
+    </div>
+    <div class="card-body chat-box p-3" id="chat-box" style="height: 500px; overflow-y: auto; background-color: var(--background-color);">
+      <!-- Messages will appear here -->
+      <div class="text-center text-muted p-5" id="loading-placeholder">
+          <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2">Loading messages...</p>
+      </div>
     </div>
 
-    <div class="card-footer p-2">
+    <div class="card-footer bg-light p-3">
       <form id="message-form" method="post" class="d-flex">
         {% csrf_token %}
-        <input type="text" name="content" id="message-input" class="form-control me-2" placeholder="Type your message..." required>
-        <button class="btn btn-success" type="submit">Send</button>
+        <input type="text" name="content" id="message-input" class="form-control me-2" placeholder="Type your message here..." required autocomplete="off">
+        <button class="btn btn-primary" type="submit" id="send-button">
+            <i class="fas fa-paper-plane me-1"></i> Send
+        </button>
       </form>
     </div>
   </div>
 </div>
-
+{% endblock %}
+{% block extra_js %}
 <script>
-  const chatBox = document.getElementById('chat-box');
-  const messageForm = document.getElementById('message-form');
-  const messageInput = document.getElementById('message-input');
+  document.addEventListener('DOMContentLoaded', function() {
+      const chatBox = document.getElementById('chat-box');
+      const messageForm = document.getElementById('message-form');
+      const messageInput = document.getElementById('message-input');
+      const sendButton = document.getElementById('send-button');
+      const loadingPlaceholder = document.getElementById('loading-placeholder');
+      const currentUser = "{{ user.username }}";
+      let refreshInterval = null;
+      let isFetching = false; // Flag to prevent multiple simultaneous fetches
 
-  function fetchMessages() {
-    fetch(window.location.href + 'fetch/')
-      .then(response => response.json())
-      .then(data => {
-        chatBox.innerHTML = '';
-        data.messages.forEach(msg => {
-          const msgDiv = document.createElement('div');
-          msgDiv.classList.add('mb-2', 'd-flex');
-          const isSender = msg.sender === "{{ user.username }}";
+      function formatTime(isoString) {
+          if (!isoString) return '';
+          try {
+              const date = new Date(isoString);
+              return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          } catch (e) {
+              console.error("Error formatting time:", e);
+              return isoString.split('T')[1]?.substring(0, 5) || '';
+          }
+      }
 
-          msgDiv.classList.add(isSender ? 'justify-content-end' : 'justify-content-start');
+      function displayError(message) {
+          chatBox.innerHTML = `<div class="alert alert-danger text-center m-3"><i class="fas fa-exclamation-triangle me-1"></i> ${message}</div>`;
+      }
 
-          msgDiv.innerHTML = `
-            <div class="p-2 rounded ${isSender ? 'bg-primary text-white' : 'bg-light text-dark'}" style="max-width: 70%;">
-              <div class="fw-bold small">${msg.sender}</div>
-              <div>${msg.content}</div>
-              <div class="text-end small text-muted">${msg.time}</div>
-            </div>
-          `;
-          chatBox.appendChild(msgDiv);
+      function fetchMessages() {
+          if (isFetching) return; // Don't fetch if already fetching
+          isFetching = true;
+
+          const fetchUrl = window.location.pathname.endsWith('/') ? window.location.pathname + 'fetch/' : window.location.pathname + '/fetch/';
+
+          fetch(fetchUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+              const shouldScroll = chatBox.scrollTop + chatBox.clientHeight >= chatBox.scrollHeight - 50;
+              chatBox.innerHTML = ''; // Clear previous messages/placeholders
+
+              if (data.messages && data.messages.length > 0) {
+                  data.messages.forEach(msg => {
+                    const msgContainer = document.createElement('div');
+                    msgContainer.classList.add('d-flex', 'mb-2');
+
+                    const isSender = msg.sender === currentUser;
+                    msgContainer.classList.add(isSender ? 'justify-content-end' : 'justify-content-start');
+
+                    const bubbleDiv = document.createElement('div');
+                    bubbleDiv.classList.add('chat-bubble', isSender ? 'sender-bubble' : 'receiver-bubble');
+
+                    const contentDiv = document.createElement('div');
+                    contentDiv.textContent = msg.content;
+                    bubbleDiv.appendChild(contentDiv);
+
+                    
+                    const timeDiv = document.createElement('div');
+                    timeDiv.classList.add('message-meta');
+                    timeDiv.textContent = formatTime(msg.time);  // استخدم msg.time
+                    bubbleDiv.appendChild(timeDiv);
+
+                  
+                    timeDiv.textContent = formatTime(msg.timestamp || msg.time);
+                    bubbleDiv.appendChild(timeDiv);
+
+                    msgContainer.appendChild(bubbleDiv);
+                    chatBox.appendChild(msgContainer);
+                  });
+              } else {
+                  // Display a message if there are no messages yet
+                  chatBox.innerHTML = '<div class="text-center text-muted p-5"><i class="fas fa-comments fa-2x mb-2"></i><br>No messages in this conversation yet. Start chatting!</div>';
+              }
+
+              if (shouldScroll) {
+                  chatBox.scrollTop = chatBox.scrollHeight;
+              }
+            })
+            .catch(error => {
+                console.error('Error fetching messages:', error);
+                displayError('Failed to load messages. Please check your connection and try refreshing.');
+                if (refreshInterval) clearInterval(refreshInterval); // Stop polling on error
+            })
+            .finally(() => {
+                isFetching = false; // Reset fetch flag
+            });
+      }
+
+      messageForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const messageContent = messageInput.value.trim();
+        if (!messageContent) return;
+
+        sendButton.disabled = true;
+        sendButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Sending...';
+
+        const formData = new FormData();
+        formData.append('content', messageContent);
+
+        const sendUrl = window.location.pathname.endsWith('/') ? window.location.pathname + 'send/' : window.location.pathname + '/send/';
+
+        fetch(sendUrl, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+          },
+          body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                 console.error('Failed to send message. Status:', response.status);
+                 throw new Error('Send failed');
+            }
+            return response.json();
+        })
+        .then(() => {
+          messageInput.value = '';
+          fetchMessages(); // Fetch immediately after sending
+          setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 100);
+        })
+        .catch(error => {
+            console.error('Error sending message:', error);
+            // Optionally inform the user (e.g., change button back with error state)
+            alert('Failed to send message. Please try again.');
+        })
+        .finally(() => {
+            sendButton.disabled = false;
+            sendButton.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Send';
         });
-        chatBox.scrollTop = chatBox.scrollHeight;
       });
-  }
 
-  fetchMessages();
-  setInterval(fetchMessages, 5000);
-
-  messageForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    const formData = new FormData();
-    formData.append('content', messageInput.value);
-
-    fetch(window.location.href + 'send/', {
-      method: 'POST',
-      headers: {
-        'X-CSRFToken': '{{ csrf_token }}'
-      },
-      body: formData
-    }).then(() => {
-      messageInput.value = '';
+      // Initial fetch and start periodic refresh
       fetchMessages();
-    });
+      refreshInterval = setInterval(fetchMessages, 5000);
+
+      // Clear interval when the page is hidden/closed
+      document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+              if (refreshInterval) clearInterval(refreshInterval);
+              refreshInterval = null;
+          } else {
+              if (!refreshInterval) { // Restart only if it was cleared
+                  fetchMessages(); // Fetch immediately
+                  refreshInterval = setInterval(fetchMessages, 5000);
+              }
+          }
+      });
+
+      // Ensure initial scroll to bottom after page load and initial fetch
+      window.addEventListener('load', () => {
+          setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 500); // Increased delay
+      });
   });
 </script>
 {% endblock %}

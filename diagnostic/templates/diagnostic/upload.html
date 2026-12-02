@@ -1,18 +1,130 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Upload Dashboard Image{% endblock %}
+{% block title %}Diagnose Vehicle Issue - Road Rescue{% endblock %}
 
 {% block content %}
-<h2 class="mb-4 text-center">Upload Your Car Dashboard Image</h2>
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="mb-3">
-                <input type="file" name="image" class="form-control" required>
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header">
+                    <h4 class="mb-0 text-center fw-bold"><i class="fas fa-camera-retro me-2"></i> Upload Dashboard Image</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <p class="text-muted text-center mb-4">Upload a clear photo of your car's dashboard, focusing on any warning lights, for an initial AI-powered diagnosis.</p>
+
+                    <form method="post" enctype="multipart/form-data" id="upload-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="image-input" class="form-label fw-bold">Choose Image File:</label>
+                            <input type="file" name="image" id="image-input" class="form-control form-control-lg" accept="image/jpeg,image/png,image/webp" required>
+                            <div class="form-text">Please select a common image format (JPG, PNG, WEBP).</div>
+                        </div>
+
+                        <!-- Image Preview Area -->
+                        <div class="text-center mb-4" id="preview-container" style="display: none;">
+                            <p class="fw-bold">Image Preview:</p>
+                            <img id="image-preview" class="img-fluid rounded shadow-sm border" style="max-height: 350px; background-color: #f8f9fa;" alt="Image Preview">
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" id="upload-btn" class="btn btn-primary btn-lg"><i class="fas fa-cloud-upload-alt me-2"></i> Upload & Analyze Image</button>
+                        </div>
+                    </form>
+
+                    <!-- Loading Spinner -->
+                    <div id="loading" class="text-center mt-4" style="display: none;">
+                        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-primary fw-bold">Analyzing image, please wait...</p>
+                    </div>
+
+                    <!-- Error Display -->
+                    {% if error %}
+                    <div class="alert alert-danger mt-3 alert-dismissible fade show" role="alert">
+                        <strong><i class="fas fa-exclamation-triangle me-2"></i> Error:</strong> {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Placeholder for potential result display (if not redirecting) -->
+                    <div id="result-display" class="mt-4"></div>
+
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary w-100">Upload</button>
-        </form>
+        </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const uploadForm = document.getElementById('upload-form');
+      const uploadBtn = document.getElementById('upload-btn');
+      const loading = document.getElementById('loading');
+      const imageInput = document.getElementById('image-input');
+      const imagePreview = document.getElementById('image-preview');
+      const previewContainer = document.getElementById('preview-container');
+      const resultDisplay = document.getElementById('result-display'); // Added for potential inline results
+
+      // Show preview when an image is selected
+      imageInput.addEventListener('change', function () {
+        const file = this.files[0];
+        resultDisplay.innerHTML = ''; // Clear previous results/errors on new selection
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            imagePreview.src = e.target.result;
+            previewContainer.style.display = 'block';
+            loading.style.display = 'none'; // Hide loading if shown
+            uploadBtn.disabled = false; // Re-enable button
+            uploadBtn.innerHTML = '<i class="fas fa-cloud-upload-alt me-2"></i> Upload & Analyze Image';
+          };
+          reader.onerror = function () {
+              alert('Error reading the selected file.');
+              previewContainer.style.display = 'none';
+          };
+          reader.readAsDataURL(file);
+        } else {
+          previewContainer.style.display = 'none';
+          if (file) {
+              // If a file was selected but it's not an image
+              alert('Please select a valid image file (JPG, PNG, WEBP).');
+              this.value = ''; // Clear the input
+          }
+        }
+      });
+
+      // Show spinner on form submission
+      uploadForm.addEventListener('submit', function (e) {
+        // Basic validation: Check if a file is selected
+        if (!imageInput.files || imageInput.files.length === 0) {
+            e.preventDefault(); // Stop submission
+            alert('Please select an image file first.');
+            return;
+        }
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Uploading...'; // Change button text
+        loading.style.display = 'block';
+        previewContainer.style.display = 'none'; // Hide preview during loading
+        resultDisplay.innerHTML = ''; // Clear previous results/errors
+      });
+
+      // Optional: Reset button state if the user navigates back using browser history
+      window.addEventListener('pageshow', function(event) {
+        // event.persisted is true if page is loaded from back/forward cache
+        if (event.persisted) { 
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="fas fa-cloud-upload-alt me-2"></i> Upload & Analyze Image';
+            loading.style.display = 'none';
+            // Optionally clear the file input and preview if desired
+            // imageInput.value = ''; 
+            // previewContainer.style.display = 'none';
+            // resultDisplay.innerHTML = '';
+        }
+      });
+  });
+</script>
 {% endblock %}

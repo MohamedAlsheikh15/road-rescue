@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nearby Drivers - Road Rescue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .driver-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        border: 1px solid #e0e0e0; /* Subtle border */
+        border-radius: 0.8rem; /* Slightly more rounded */
+        background-color: #ffffff; /* Ensure white background */
+        overflow: hidden; /* Ensure image corners are clipped */
+    }
+    .driver-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important; /* Softer, larger shadow */
+    }
+    .driver-card .card-img-top {
+        height: 180px;
+        object-fit: cover;
+        /* Removed border-radius here, handled by card overflow:hidden */
+    }
+    .driver-card .card-body {
+        padding: 1.25rem; /* Slightly more padding */
+    }
+    .driver-card .card-title {
+        color: var(--bs-primary); /* Use theme primary color */
+        font-weight: 600; /* Slightly bolder title */
+    }
+    .driver-card .card-text.services {
+        font-size: 0.9rem;
+        color: #555; /* Darker gray for better readability */
+        min-height: 40px; /* Ensure consistent height */
+    }
+    .driver-card .card-text.location {
+        font-size: 0.85rem;
+        color: #666;
+    }
+    .distance-badge {
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.3em 0.6em;
+    }
+    .btn-request {
+        font-weight: 500;
+    }
+    #location-status {
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="mb-4 text-center fw-bold display-5">Nearby Drivers</h2>
+
+    <div id="location-status" class="alert alert-info text-center shadow-sm mb-4" role="alert">
+        <div class="spinner-border spinner-border-sm me-2" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        Detecting your location to find the nearest Drivers...
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="driver-list">
+        {% for driver in drivers %}
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 shadow-sm driver-card">
+                    <!-- Using a more generic placeholder -->
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title mb-2">{{ driver.name }}</h5>
+                        
+                        <!-- Location -->
+                        {% if driver.location %}
+                        <p class="card-text location text-muted small mb-2"><i class="fas fa-map-marker-alt me-1 text-secondary opacity-75"></i> {{ driver.location }}</p>
+                        {% endif %}
+
+                        
+                        <!-- Rating and Distance -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            {% if driver.distance is not None %}
+                            <span class="badge bg-light text-dark border distance-badge" title="Distance from your location">
+                                <i class="fas fa-route me-1 text-danger"></i> {{ driver.distance|floatformat:1 }} km
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Request Button Form -->
+                        <form method="post" action="{% url 'services:send_driver_request' driver.id %}" class="location-form mt-auto d-grid">
+                            {% csrf_token %}
+                            <input type="hidden" name="lat" class="lat-input">
+                            <input type="hidden" name="lng" class="lng-input">
+                            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-sm-grow-0 mt-2 mt-sm-0"><i class="fas fa-paper-plane me-2"></i> Request Assistance</button>
+                                <a href="{% url 'chat:chat_view' driver.id %}" class="btn btn-primary btn-sm btn-request flex-grow-1 flex-sm-grow-0"><i class="fas fa-comments me-2"></i> Chat</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <!-- This part will be shown by JS if no workshops are loaded -->
+        {% endfor %}
+    </div>
+
+    <!-- Placeholder for messages when no workshops or location issues -->
+    <div id="no-drivers-message" class="alert alert-warning text-center mt-4 d-none shadow-sm" role="alert">
+        No nearby drivers found or location could not be determined.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Existing JavaScript for geolocation remains the same
+    document.addEventListener('DOMContentLoaded', function() {
+        const locationStatus = document.getElementById('location-status');
+        const driverList = document.getElementById("driver-list");
+        const noDriversMessage = document.getElementById('no-drivers-message');
+
+        function updateLocationStatus(message, isError = false, isLoading = false) {
+            let iconHtml = '';
+            let alertClass = '';
+            if (isLoading) {
+                iconHtml = '<div class="spinner-border spinner-border-sm me-2" role="status"><span class="visually-hidden">Loading...</span></div>';
+                alertClass = 'alert-info';
+            } else if (isError) {
+                iconHtml = '<i class="fas fa-exclamation-triangle me-2"></i>';
+                alertClass = 'alert-danger';
+            } else {
+                iconHtml = '<i class="fas fa-check-circle me-2"></i>';
+                alertClass = 'alert-success';
+            }
+            locationStatus.innerHTML = iconHtml + message;
+            locationStatus.className = `alert ${alertClass} text-center shadow-sm mb-4`;
+        }
+
+        function showNoDriversMessage(message) {
+            noDriversMessage.textContent = message;
+            noDriversMessage.classList.remove("d-none");
+            driverList.innerHTML = ""; // Clear any potential placeholders
+        }
+
+        function handleLocationSuccess(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            console.log(`Location found: Lat: ${lat}, Lng: ${lng}`);
+
+            const currentURL = new URL(window.location.href);
+            const urlLat = currentURL.searchParams.get('lat');
+            const urlLng = currentURL.searchParams.get('lng');
+
+            const needsReload = !urlLat || !urlLng || 
+                                Math.abs(parseFloat(urlLat) - lat) > 0.001 || 
+                                Math.abs(parseFloat(urlLng) - lng) > 0.001;
+
+            if (needsReload) {
+                updateLocationStatus("Location detected successfully. Loading nearby drivers...", false, true);
+                currentURL.searchParams.set('lat', lat.toFixed(6));
+                currentURL.searchParams.set('lng', lng.toFixed(6));
+                window.location.replace(currentURL.toString()); 
+            } else {
+                updateLocationStatus("Location confirmed. Displaying nearest drivers.", false);
+                document.querySelectorAll('.lat-input').forEach(input => input.value = lat.toFixed(6));
+                document.querySelectorAll('.lng-input').forEach(input => input.value = lng.toFixed(6));
+
+                if (driverList.children.length === 0 && noDriversMessage.classList.contains('d-none')) {
+                    showNoDriversMessage('No drivers currently available in your area.');
+                }
+            }
+        }
+
+        function handleLocationError(error) {
+            console.error(`Location Error: ${error.message} (Code: ${error.code})`);
+            let userMessage = '';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    userMessage = "Location access denied. Please enable location permissions in your browser settings to find nearby drivers.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    userMessage = "Could not determine your current location. Please ensure location services are enabled.";
+                    break;
+                case error.TIMEOUT:
+                    userMessage = "Request to determine location timed out. Please try again.";
+                    break;
+                default:
+                    userMessage = "An unknown error occurred while trying to determine your location.";
+            }
+            updateLocationStatus(userMessage, true);
+            showNoDriversMessage(userMessage);
+        }
+
+        if (navigator.geolocation) {
+            console.log('Geolocation is supported. Requesting location...');
+            const currentURL = new URL(window.location.href);
+            if (!currentURL.searchParams.has('lat') || !currentURL.searchParams.has('lng')) {
+                 updateLocationStatus("Detecting your location to find the nearest drivers...", false, true);
+            }
+            navigator.geolocation.getCurrentPosition(handleLocationSuccess, handleLocationError, {
+                enableHighAccuracy: false, 
+                timeout: 10000, 
+                maximumAge: 60000 
+            });
+        } else {
+            console.error('Geolocation is not supported by this browser.');
+            const message = "Geolocation is not supported by your browser. Cannot find nearby drivers.";
+            updateLocationStatus(message, true);
+            showNoDriversMessage(message);
+        }
+    });
+</script>
+{% endblock %}

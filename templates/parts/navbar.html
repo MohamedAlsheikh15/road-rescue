@@ -1,77 +1,70 @@
-<style>
-  .custom-toggler .navbar-toggler-icon {
-    background-color: transparent;
-    background-image: none;
-    position: relative;
-    width: 30px;
-    height: 3px;
-    background: white;
-    box-shadow: 0 -8px white, 0 8px white;
-  }
-  .navbar-custom {
-    background-color: #c0392b;
-  }
-
-  .navbar-custom .navbar-brand,
-  .navbar-custom .nav-link {
-    color: white;
-  }
-
-  .navbar-custom .nav-link:hover {
-    color: #f1c40f;
-  }
-
-  .navbar-custom .nav-link.active {
-    font-weight: bold;
-    text-decoration: underline;
-  }
-</style>
-
-<nav class="navbar navbar-expand-lg navbar-custom shadow">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/">🚨 Road Rescue 🚑</a>
-    <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+<nav class="navbar navbar-expand-lg navbar-custom shadow-sm fixed-top"> 
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="fas fa-car-crash me-2"></i>Road Rescue</a> 
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
       aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto">
+ 
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
 
         {% if user.is_authenticated %}
           <li class="nav-item">
-            <a class="nav-link" href="/dashboard">Dashboard</a>
+            <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a> 
           </li>
 
           {% if user.is_driver %}
             <li class="nav-item">
-              <a class="nav-link" href="/services/nearby/">Nearby Workshops</a>
+              <a class="nav-link {% if request.resolver_match.view_name == 'services:nearby_workshops' %}active{% endif %}" href="{% url 'services:nearby_workshops' %}"><i class="fas fa-map-marked-alt me-1"></i> Nearby Workshops</a> 
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/services/my_requests/">My Requests</a>
+              <a class="nav-link {% if request.resolver_match.view_name == 'services:nearby_drivers' %}active{% endif %}" href="{% url 'services:nearby_drivers' %}"><i class="fas fa-crown me-1"></i> Nearby Drivers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.view_name == 'services:my_requests' %}active{% endif %}" href="{% url 'services:my_requests' %}"><i class="fas fa-history me-1"></i> My Requests</a> 
+            </li>
+             <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.view_name == 'diagnostic:upload_image' %}active{% endif %}" href="{% url 'diagnostic:upload_image' %}"><i class="fas fa-camera me-1"></i> Diagnose Issue</a> 
+            </li>
+             <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.view_name == 'chat:chat_list' %}active{% endif %}" href="{% url 'chat:chat_list' %}"><i class="fas fa-comments me-1"></i> Chats</a> 
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.view_name == 'chat:chat_with_gemini' %}active{% endif %}" href="{% url 'chat:chat_with_gemini' %}"><i class="fas fa-star me-1"></i> ChatAI</a> 
             </li>
           {% elif user.is_workshop %}
             <li class="nav-item">
-              <a class="nav-link" href="/services/incoming_requests/">Incoming Requests</a>
+              <a class="nav-link {% if request.resolver_match.view_name == 'services:incoming_requests' %}active{% endif %}" href="{% url 'services:incoming_requests' %}"><i class="fas fa-inbox me-1"></i> Incoming Requests</a> 
             </li>
-            
-          {% endif %}
+             <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.view_name == 'chat:chat_list' %}active{% endif %}" href="{% url 'chat:chat_list' %}"><i class="fas fa-comments me-1"></i> Chats</a> 
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.view_name == 'chat:chat_with_gemini' %}active{% endif %}" href="{% url 'chat:chat_with_gemini' %}"><i class="fas fa-star me-1"></i> ChatAI</a> 
+            </li>
 
+          {% endif %}
+    
           <li class="nav-item">
-            <a class="nav-link" href="/logout">Logout</a>
+            <a class="nav-link {% if request.path == '/about/' %}active{% endif %}" href="{% url 'about' %}"><i class="fas fa-info-circle me-1"></i> About</a> 
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/about">About</a>
+           <li class="nav-item">
+            <a class="nav-link" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-1"></i> Logout</a>
           </li>
         {% else %}
           <li class="nav-item">
-            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link {% if request.path == '/' %}active{% endif %}" aria-current="page" href="/"><i class="fas fa-home me-1"></i> Home</a> 
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="/login">Login</a>
+            <a class="nav-link {% if request.path == '/login/' %}active{% endif %}" href="{% url 'login' %}"><i class="fas fa-sign-in-alt me-1"></i> Login</a> 
+          </li>
+           <li class="nav-item">
+            <a class="nav-link {% if request.path == '/register/' %}active{% endif %}" href="{% url 'register' %}"><i class="fas fa-user-plus me-1"></i> Register</a> 
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="/about">About</a>
+            <a class="nav-link {% if request.path == '/about/' %}active{% endif %}" href="{% url 'about' %}"><i class="fas fa-info-circle me-1"></i> About</a> 
           </li>
         {% endif %}
 
@@ -79,3 +72,15 @@
     </div>
   </div>
 </nav>
+
+
+<style>
+  
+  body {
+    padding-top: 70px; 
+  }
+  .navbar-custom {
+    background-color: white !important;
+  }
+  
+</style>

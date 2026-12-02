@@ -1,49 +1,124 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard{% endblock %}
+{% load static %}
+
+{% block title %}Dashboard - Road Rescue{% endblock %}
 
 {% block content %}
-<h2 class="text-center mb-4">Welcome, {{ user.username }}! 🚗</h2>
+<div class="container py-4">
+    <div class="p-4 mb-4 bg-light rounded-3 shadow-sm">
+        <div class="container-fluid py-3">
+            <h2 class="display-6 fw-bold text-center">Welcome back, {{ user.username }}!</h2>
+            <p class="fs-5 text-center text-muted">Your Road Rescue Dashboard</p>
+        </div>
+    </div>
 
-{% if user.is_driver %}
-  <p class="text-center">You are logged in as a <strong>Driver</strong>.</p>
+    {% if user.is_driver %}
+        <h3 class="mb-4 text-center">Driver Actions</h3>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-map-marked-alt"></i></div>
+                        <h5 class="card-title">Nearby Workshops</h5>
+                        <p class="card-text flex-grow-1">Find workshops near your current location.</p>
+                        <a href="{% url 'services:nearby_workshops' %}" class="btn btn-primary mt-auto">Find Help</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-crown"></i></div>
+                        <h5 class="card-title">Find Nearby Drivers</h5>
+                        <p class="card-text flex-grow-1">Connect with other drivers nearby who might be able to offer assistance or support.</p>
+                        <a href="{% url 'services:nearby_drivers' %}" class="btn btn-primary mt-auto">Find Drivers <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-camera"></i></div>
+                        <h5 class="card-title">Diagnose Issue</h5>
+                        <p class="card-text flex-grow-1">Upload a dashboard light photo for analysis.</p>
+                        <a href="{% url 'diagnostic:upload_image' %}" class="btn btn-primary mt-auto">Upload Photo</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-history"></i></div>
+                        <h5 class="card-title">My Requests</h5>
+                        <p class="card-text flex-grow-1">View the status of your service requests.</p>
+                        <a href="{% url 'services:my_requests' %}" class="btn btn-primary mt-auto">View Requests</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-comments"></i></div>
+                        <h5 class="card-title">Chats</h5>
+                        <p class="card-text flex-grow-1">Communicate with nearby workshops.</p>
+                        <a href="{% url 'chat:chat_list' %}" class="btn btn-primary mt-auto">Open Chats</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-star"></i></div>
+                        <h5 class="card-title">AI-Chat</h5>
+                        <p class="card-text flex-grow-1">Quick help from the nearest rescuers and chat with AI.</p>
+                        <a href="{% url 'chat:chat_with_gemini' %}" class="btn btn-primary mt-auto">Open AI-Bot</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
 
-  <div class="row text-center">
-    <div class="col-md-4 mb-4">
-      <a href="{% url 'services:nearby_workshops' %}" class="btn btn-outline-primary btn-lg w-100 py-4">
-        <i class="fas fa-map-marked-alt fa-2x mb-2"></i><br>Nearby Workshops
-      </a>
-    </div>
-    <div class="col-md-4 mb-4">
-      <a href="{% url 'diagnostic:upload_image' %}" class="btn btn-outline-danger btn-lg w-100 py-4">
-        <i class="fas fa-camera fa-2x mb-2"></i><br>Scan Dashboard
-      </a>
-    </div>
-    <div class="col-md-4 mb-4">
-      <a href="{% url 'services:my_requests' %}" class="btn btn-outline-success btn-lg w-100 py-4">
-        <i class="fas fa-tools fa-2x mb-2"></i><br>My Requests
-      </a>
-    </div>
-    <div class="col-md-12">
-      <a href="/chat/" class="btn btn-outline-warning btn-lg w-100 py-3 mt-2">
-        <i class="fas fa-comments fa-2x mb-2"></i><br>Chat
-      </a>
-    </div>
-  </div>
+    {% elif user.is_workshop %}
+        <h3 class="mb-4 text-center">Workshop Actions</h3>
+        <div class="row row-cols-1 row-cols-md-2 g-4 justify-content-center">
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-inbox"></i></div>
+                        <h5 class="card-title">Incoming Requests</h5>
+                        <p class="card-text flex-grow-1">View and manage service requests from drivers.</p>
+                        <a href="{% url 'services:incoming_requests' %}" class="btn btn-primary mt-auto">View Requests</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-primary mb-3"><i class="fas fa-comments"></i></div>
+                        <h5 class="card-title">Chats</h5>
+                        <p class="card-text flex-grow-1">Communicate with drivers regarding requests.</p>
+                        <a href="{% url 'chat:chat_list' %}" class="btn btn-primary mt-auto">Open Chats</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Edit the workshop file in the future-->
 
-{% elif user.is_workshop %}
-  <p class="text-center">You are logged in as a <strong>Workshop</strong>.</p>
+            <div class="col d-flex align-items-stretch">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="fs-1 text-secondary mb-3"><i class="fas fa-cog"></i></div>
+                        <h5 class="card-title">Workshop Settings</h5>
+                        <p class="card-text flex-grow-1">Update your workshop details and services.</p>
+                        <a href="#" class="btn btn-secondary mt-auto">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
 
-  <div class="row text-center">
-    <div class="col-md-6 mb-4">
-      <a href="{% url 'services:incoming_requests' %}" class="btn btn-outline-danger btn-lg w-100 py-4">
-        <i class="fas fa-inbox fa-2x mb-2"></i><br>Incoming Requests
-      </a>
-    </div>
-    <div class="col-md-6 mb-4">
-      <a href="{% url 'chat:chat_list' %}" class="btn btn-outline-secondary btn-lg w-100 py-4">
-        <i class="fas fa-comments fa-2x mb-2"></i><br>Chat with Drivers
-      </a>
-    </div>
-  </div>
-{% endif %}
+        </div>
+    {% else %}
+        <div class="alert alert-warning text-center" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> Your account type is not set. Please contact support.
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

@@ -1,41 +1,101 @@
-
 {% extends 'base.html' %}
 {% load static %}
 
 {% block title %}Home - Road Rescue{% endblock %}
 
 {% block content %}
-
 <!-- Section: Hero -->
-<div class="text-center bg-dark text-white p-5" style="background-image: url('{% static 'images/road-bg.jpg' %}'); background-size: cover; background-position: center;">
-  <h1 class="display-4 fw-bold">Welcome to Road Rescue 🚗🔧</h1>
-  <p class="lead">Your smart assistant in car breakdowns and emergencies.</p>
-  <a href="/register" class="btn btn-warning btn-lg mt-3">Get Started</a>
+<div class="bg-dark text-light p-5 mb-5 text-center position-relative overflow-hidden" style="background: linear-gradient(rgba(11, 45, 74, 0.8), rgba(11, 45, 74, 0.8)), url('{% static 'image/roadside_warning_triangle.png' %}'); background-size: cover; background-position: center;">
+  <div class="container py-5">
+    <h1 class="display-4 fw-bold">Stranded? Get Help Fast with Road Rescue</h1>
+    <p class="fs-4 col-lg-8 mx-auto">Your reliable partner for roadside assistance. Connect instantly with nearby workshops when you need it most.</p>
+    {% if not user.is_authenticated %}
+    <a href="{% url 'register' %}" class="btn btn-primary btn-lg mt-3 me-2"><i class="fas fa-user-plus me-1"></i> Get Started</a>
+    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg mt-3"><i class="fas fa-sign-in-alt me-1"></i> Login</a>
+    {% else %}
+     <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg mt-3"><i class="fas fa-tachometer-alt me-1"></i> Go to Dashboard</a>
+    {% endif %}
+  </div>
 </div>
-
-<!-- Section: Services -->
-<div class="container py-5">
-  <h2 class="text-center mb-5">Explore Our Features</h2>
-  <div class="row text-center">
-    <div class="col-md-3 mb-4">
-      <a href="/services/nearby/" class="btn btn-outline-primary w-100 py-4">
-        <i class="fas fa-map-marked-alt fa-2x mb-2"></i><br>Find Nearby Workshops
-      </a>
+<!-- Section: Features -->
+<div class="container px-4 py-5" id="featured-services">
+  <h2 class="pb-2 border-bottom text-center mb-5">Our Core Services</h2>
+  <div class="row g-4 py-3 row-cols-1 row-cols-md-2 row-cols-lg-4 text-center">
+    <div class="col d-flex align-items-stretch">
+      <div class="card w-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-map-marked-alt"></i></div>
+          <h5 class="card-title">Find Nearby Workshops</h5>
+          <p class="card-text flex-grow-1">Locate and connect with the closest available workshops based on your current location.</p>
+          <a href="{% url 'services:nearby_workshops' %}" class="btn btn-sm btn-outline-primary mt-auto">Learn More <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+      </div>
     </div>
-    <div class="col-md-3 mb-4">
-      <a href="/diagnostic/upload/" class="btn btn-outline-danger w-100 py-4">
-        <i class="fas fa-camera fa-2x mb-2"></i><br>Scan Dashboard Lights
-      </a>
+    <div class="col d-flex align-items-stretch">
+      <div class="card w-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-crown"></i></div>
+          <h5 class="card-title">Find Nearby Drivers</h5>
+          <p class="card-text flex-grow-1">Connect with other drivers nearby who might be able to offer assistance or support.</p>
+          <a href="{% url 'services:nearby_drivers' %}" class="btn btn-sm btn-outline-primary mt-auto">Find Drivers <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+      </div>
     </div>
-    <div class="col-md-3 mb-4">
-      <a href="/services/my_requests/" class="btn btn-outline-success w-100 py-4">
-        <i class="fas fa-tools fa-2x mb-2"></i><br>My Requests
-      </a>
+    <div class="col d-flex align-items-stretch">
+      <div class="card w-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-camera"></i></div>
+          <h5 class="card-title">Diagnose by Image</h5>
+          <p class="card-text flex-grow-1">Upload a photo of your dashboard warning lights for a quick potential diagnosis using AI.</p>
+          <a href="{% url 'diagnostic:upload_image' %}" class="btn btn-sm btn-outline-primary mt-auto">Try Diagnosis <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+      </div>
     </div>
-    <div class="col-md-3 mb-4">
-      <a href="/chat/conversation/1/" class="btn btn-outline-secondary w-100 py-4">
-        <i class="fas fa-comments fa-2x mb-2"></i><br>Chat
-      </a>
+    <div class="col d-flex align-items-stretch">
+      <div class="card w-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-history"></i></div>
+          <h5 class="card-title">Track Your Requests</h5>
+          <p class="card-text flex-grow-1">Easily manage and track the status of your service requests (for drivers) or incoming jobs (for workshops).</p>
+           {% if user.is_authenticated %}
+             {% if user.is_driver %}
+                <a href="{% url 'services:my_requests' %}" class="btn btn-sm btn-outline-primary mt-auto">View My Requests <i class="fas fa-arrow-right ms-1"></i></a>
+             {% elif user.is_workshop %}
+                <a href="{% url 'services:incoming_requests' %}" class="btn btn-sm btn-outline-primary mt-auto">View Incoming <i class="fas fa-arrow-right ms-1"></i></a>
+             {% else %}
+                 <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary mt-auto">Login to View <i class="fas fa-arrow-right ms-1"></i></a>
+             {% endif %}
+           {% else %}
+             <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary mt-auto">Login to View <i class="fas fa-arrow-right ms-1"></i></a>
+           {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col d-flex align-items-stretch">
+      <div class="card w-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-comments"></i></div>
+          <h5 class="card-title">Instant Chat</h5>
+          <p class="card-text flex-grow-1">Communicate directly with drivers or workshops to coordinate repairs and share updates.</p>
+          {% if user.is_authenticated %}
+          <a href="{% url 'chat:chat_list' %}" class="btn btn-sm btn-outline-primary mt-auto">
+            Open Chats <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+          {% else %}
+           <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary mt-auto">Login to Chat <i class="fas fa-arrow-right ms-1"></i></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col d-flex align-items-stretch">
+      <div class="card w-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-star"></i></div>
+          <h5 class="card-title">AI Chat</h5>
+          <p class="card-text flex-grow-1">Talk to AI and quickly access the 10 nearest assistants.</p>
+          <a href="{% url 'chat:chat_with_gemini' %}" class="btn btn-sm btn-outline-primary mt-auto"> go Chat <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -43,36 +103,62 @@
 <!-- Section: How It Works -->
 <div class="bg-light py-5">
   <div class="container">
-    <h3 class="text-center mb-4">How It Works?</h3>
-    <div class="row text-center">
-      <div class="col-md-4">
-        <i class="fas fa-user-plus fa-2x mb-2"></i>
-        <h5>1. Register as Driver or Workshop</h5>
-        <p>Create an account to get started.</p>
+    <h2 class="text-center mb-5">Simple Steps to Get Help</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-md-4 text-center">
+        <div class="p-3">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-user-plus"></i></div>
+          <h5>1. Register</h5>
+          <p class="text-muted">Quickly sign up as a driver needing help or a workshop offering services.</p>
+        </div>
       </div>
-      <div class="col-md-4">
-        <i class="fas fa-search-location fa-2x mb-2"></i>
-        <h5>2. Locate Nearby Help</h5>
-        <p>Send help request and track workshops.</p>
+      <div class="col-md-4 text-center">
+        <div class="p-3">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-map-pin"></i></div>
+          <h5>2. Request/Receive</h5>
+          <p class="text-muted">Drivers send out a request with their location. Nearby workshops are notified instantly.</p>
+        </div>
       </div>
-      <div class="col-md-4">
-        <i class="fas fa-wrench fa-2x mb-2"></i>
-        <h5>3. Get Assistance</h5>
-        <p>Chat, coordinate, and fix the issue easily.</p>
+      <div class="col-md-4 text-center">
+        <div class="p-3">
+          <div class="fs-1 text-primary mb-3"><i class="fas fa-headset"></i></div>
+          <h5>3. Connect & Resolve</h5>
+          <p class="text-muted">Use the chat to coordinate details. Get back on the road safely and quickly.</p>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Section: About & Contact -->
-<div class="container py-5 text-center">
-  <h3>About Road Rescue</h3>
-  <p class="lead">We help drivers get quick assistance in times of need by connecting them with nearby workshops in real time.</p>
-  <div class="mt-4">
-    <a href="#" class="me-3"><i class="fab fa-facebook fa-2x"></i></a>
-    <a href="#" class="me-3"><i class="fab fa-twitter fa-2x"></i></a>
-    <a href="#"><i class="fab fa-linkedin fa-2x"></i></a>
-  </div>
+<!-- Section: About Road Rescue (Added) -->
+<div class="container py-5" id="about">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h2 class="mb-4">About Road Rescue</h2>
+            <p class="lead text-muted">Road Rescue is a comprehensive web platform designed to bridge the gap between drivers facing roadside issues and nearby service workshops. Born as a university graduation project, it aims to provide a quick, reliable, and efficient solution for unexpected car troubles.</p>
+            <p class="text-muted">Our platform integrates several key features: real-time chat for seamless communication, location-based service requests to connect drivers with the nearest help, and an innovative AI-powered diagnostic tool (using the Gemini API) that analyzes dashboard warning lights from uploaded images. Whether you're a driver in distress or a workshop looking to offer your services, Road Rescue provides the tools you need for effective roadside assistance.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Section: Call to Action / Image -->
+<div class="bg-secondary text-light py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="mb-3">Peace of Mind on the Road</h2>
+                <p class="lead">Road Rescue is designed to minimize your stress during a breakdown. Our platform connects you efficiently with professional help, leveraging technology to get you assistance faster.</p>
+                <p>Whether it's a flat tire, engine trouble, or you just need a quick diagnosis, our network of workshops and smart features are here for you.</p>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary mt-3">Join Our Network Today</a>
+                {% endif %}
+            </div>
+            <div class="col-md-6 mt-4 mt-md-0">
+                <img src="{% static 'images/roadside.jpg' %}" class="img-fluid rounded shadow-lg" alt="Mechanic changing a tire on the roadside">
+            </div>
+        </div>
+    </div>
 </div>
 
 {% endblock %}
+

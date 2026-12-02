@@ -4,19 +4,39 @@
 
 {% block content %}
 <h2 class="mb-4 text-center">Diagnostic Result</h2>
+
 <div class="row justify-content-center">
     <div class="col-md-8 text-center">
-        <img src="{{ request_obj.image.url }}" class="img-fluid mb-3" alt="Uploaded Dashboard">
 
-        {% if request_obj.result %}
-            <h4>Code: <span class="text-primary">{{ request_obj.result.code }}</span></h4>
-            <p><strong>Description:</strong> {{ request_obj.result.description }}</p>
-            <p><strong>Severity:</strong> {{ request_obj.result.severity }}</p>
+        {# عرض الصورة مباشرة بعد الرفع #}
+        {% if image_data_uri %}
+            <img src="{{ image_data_uri }}" class="img-fluid mb-4 rounded shadow" alt="Uploaded Dashboard">
+        {% endif %}
+
+        {# تحويل result_text إلى HTML باستخدام JavaScript فقط لو موجود #}
+        {% if result_text %}
+            <div class="alert alert-success text-start p-4">
+                <h5 class="fw-bold">Analysis:</h5>
+                <div id="formatted-text" class="mt-3"></div>
+            </div>
         {% else %}
             <div class="alert alert-warning">
-                No diagnostic code was identified. Please try again with a clearer image.
+                No result available. Please upload again.
             </div>
         {% endif %}
+
     </div>
 </div>
+
+{% if result_text %}
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.min.js"></script>
+<script>
+    const rawText = `{{ result_text|escapejs }}`;
+    const html = DOMPurify.sanitize(marked.parse(rawText));
+    document.getElementById("formatted-text").innerHTML = html;
+</script>
+
+{% endif %}
 {% endblock %}
